@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Professional Ecommerce</title>
+    <style>
+        body { font-family: Arial; margin: 2em; }
+        .flash { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .product, .order, .cart-item { margin-bottom: 0.5em; }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{% for msg in messages %}{{ msg }}<br>{% endfor %}</div>
+      {% endif %}
+    {% endwith %}
+
+    {% if user %}
+        <p>Welcome, <strong>{{ user }}</strong> |
+           <a href="{{ url_for('logout') }}">Logout</a>
+        </p>
+        {% if user == "admin" %}
+            <h2>Admin Panel: Add Product</h2>
+            <form action="{{ url_for('admin_products') }}" method="post">
+                <input type="text" name="name" placeholder="Product Name" required />
+                <input type="number" name="price" placeholder="Price" required min="1" />
+                <input type="number" name="stock" placeholder="Stock" required min="0" />
+                <button type="submit">Add Product</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <form action="{{ url_for('login') }}" method="post">
+            <input type="text" name="username" placeholder="Username" required />
+            <input type="password" name="password" placeholder="Password" required />
+            <button type="submit">Login</button>
+        </form>
+    {% endif %}
+
+    <h1>Products</h1>
+    <ul>
+        {% for product in products %}
+        <li class="product">
+            {{ product.name }} - ${{ product.price }} | Stock: {{ product.stock }}
+            {% if user %}
+               <a href="{{ url_for('add_to_cart', pid=product.id) }}">Add to Cart</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+
+    <h2>Your Cart</h2>
+    <ul>
+        {% for item in cart %}
+        <li class="cart-item">{{ item.name }} - ${{ item.price }}</li>
+        {% endfor %}
+    </ul>
+    {% if user and cart %}
+        <a href="{{ url_for('checkout') }}">Checkout</a>
+    {% endif %}
+
+    <h2>Your Orders</h2>
+    <ul>
+        {% for order in orders if order.user == user %}
+        <li class="order">
+            Order by {{ order.user }}: {{ order.items|length }} items<br>
+            {% for item in order.items %}{{ item.name }} {% endfor %}
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
